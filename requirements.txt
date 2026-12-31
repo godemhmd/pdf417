@@ -1,0 +1,6 @@
+cryptography
+pdf417
+Pillow
+opencv-python
+zxing-cpp
+numpy

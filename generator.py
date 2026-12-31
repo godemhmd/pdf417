@@ -76,7 +76,7 @@ def generate_barcode_image(public_fields, secret_details, filename="barcode_out.
     payload = build_payload(public_fields, secret_details)
     out_path = os.path.join(OUTPUT_DIR, filename)
     
-    codes = pdf417.encode(payload.decode("latin1"), columns=16, security_level=4)
+    codes = pdf417.encode(payload, columns=18, security_level=2)
     raw_img = pdf417.render_image(codes, scale=3, ratio=2, padding=10).convert("RGBA")
     
     pixels = raw_img.getdata()

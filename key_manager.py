@@ -15,7 +15,7 @@ def generate_key():
 def load_key():
     if not os.path.exists(KEY_PATH):
         raise FileNotFoundError(
-            "[-] لم يتم العثور على مفتاح التشفير! يرجى إنشاء مفتاح جديد أولاً من داخل الأداة."
+            "[-] لم يتم العثور على مفتاح التشفير! يرجى إنشاء مفتاح جديد أولاً عبر تشغيل: python3 key_manager.py"
         )
     with open(KEY_PATH, "rb") as f:
         return f.read()

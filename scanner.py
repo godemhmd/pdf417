@@ -2,17 +2,16 @@ import os
 import sys
 import hmac
 import hashlib
-import cv2
-import zxingcpp
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE_DIR, "py_libs"))
 
+import cv2
+import zxingcpp
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from key_manager import load_key
 
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
-FILES_DIR = os.path.join(BASE_DIR, "files")
 
 MIXED_ALPHABET = (
     list(range(0x20, 0x7F)) +
@@ -44,7 +43,6 @@ def scan_and_decrypt(image_path):
     if img is None:
         raise ValueError("[-] تعذر قراءة ملف الصورة.")
 
-    # إذا كانت الصورة بخلفية شفافة (RGBA)، نضعها على خلفية بيضاء لضمان دقة القراءة
     if len(img.shape) == 3 and img.shape[2] == 4:
         alpha = img[:, :, 3]
         white_bg = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
@@ -59,7 +57,6 @@ def scan_and_decrypt(image_path):
     if len(raw_payload) < 584:
         raise ValueError(f"[-] طول البيانات المستخرجة ({len(raw_payload)} بايت) أقل من الحد الأدنى المطلوب (584 بايت).")
 
-    # تقسيم الحزمة: البيانات الظاهرة + 584 بايت مشفرة (24 ترويسة + 528 جسم + 32 ذيل)
     public_part = raw_payload[:-584]
     crypto_block = raw_payload[-584:]
 
@@ -69,7 +66,6 @@ def scan_and_decrypt(image_path):
 
     key = load_key()
 
-    # 1. التحقق من التوقيع الرقمي (HMAC-MD5)
     signed_data = public_part + header_enc + body_enc
     expected_mac = hmac.new(key, signed_data, hashlib.md5).hexdigest().lower()
     extracted_mac = decode_trailer_hash(trailer_enc)
@@ -77,7 +73,6 @@ def scan_and_decrypt(image_path):
     if expected_mac != extracted_mac:
         raise ValueError("[-] فشل التحقق من السلامة! المفتاح غير مطابق أو تم التلاعب بالبيانات.")
 
-    # 2. فك تشفير الجسم الأوسط (Base-138 -> AES-GCM)
     full_crypto_bytes = mixed_528_to_bytes(body_enc)
     nonce = full_crypto_bytes[:12]
     ciphertext = full_crypto_bytes[12:]
@@ -88,7 +83,6 @@ def scan_and_decrypt(image_path):
     secret_len = int.from_bytes(plaintext_block[:2], "big")
     secret_text = plaintext_block[2:2 + secret_len].decode("cp1256", errors="replace")
 
-    # 3. استخراج الحقول الظاهرة
     public_fields = public_part.rstrip(b"#").decode("cp1256", errors="replace").split("#")
 
     print("\n==========================================")

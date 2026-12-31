@@ -1,1 +1,7 @@
 py_libs/
+output/*.png
+files/*
+!output/.gitkeep
+!files/.gitkeep
+*.key
+__pycache__/
